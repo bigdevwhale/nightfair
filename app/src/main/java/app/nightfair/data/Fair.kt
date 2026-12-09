@@ -42,31 +42,32 @@ enum class Tent(val id: String, val art: Int, val town: Int, val ru: String, val
 }
 
 /** A town on the fair's road. [stars] are needed (all tents together) before the fair can pack up and come here. */
-data class Town(val ru: String, val en: String, val stars: Int, val guests: List<Int>, val shelf: List<Int>) {
+/** A town on the road; [ruGen] is its Russian name in the genitive, for «до Звонницы». */
+data class Town(val ru: String, val en: String, val stars: Int, val guests: List<Int>, val shelf: List<Int>, val ruGen: String = ru) {
     val title get() = L(ru, en)
 }
 
 object Road {
     val towns = listOf(
-        Town("Сонный Брод", "Sleepy Ford", 0, listOf(6, 4, 1), listOf(0, 4)),
-        Town("Часовая Слобода", "Clockmakers' Row", 45, listOf(0, 1, 4), listOf(2, 3)),
-        Town("Город на мостах", "Town of Bridges", 120, listOf(2, 3, 6), listOf(5, 9)),
-        Town("Туманная Пристань", "Misty Landing", 230, listOf(3, 7, 2), listOf(8, 7)),
-        Town("Подгорье", "Underhill", 380, listOf(0, 4, 6), listOf(6, 11)),
-        Town("Звонница", "Belltown", 570, listOf(1, 5, 7), emptyList()),
-        Town("Стеклянный Посад", "Glass Borough", 800, listOf(3, 6, 0), emptyList()),
-        Town("Совиный Перевал", "Owl Pass", 1080, listOf(7, 2, 5), emptyList()),
-        Town("Медовая Заводь", "Honey Reach", 1410, listOf(4, 6, 1), emptyList()),
-        Town("Ветряки", "Windmills", 1790, listOf(5, 2, 0), emptyList()),
-        Town("Лунная Гавань", "Moon Harbour", 2220, listOf(3, 7, 1), emptyList()),
-        Town("Ярмарочная Столица", "Fair Capital", 2700, listOf(0, 1, 2, 3, 4, 5, 6, 7), emptyList()),
+        Town("Сонный Брод", "Sleepy Ford", 0, listOf(6, 4, 1), listOf(0, 4), ruGen = "Сонного Брода"),
+        Town("Часовая Слобода", "Clockmakers' Row", 45, listOf(0, 1, 4), listOf(2, 3), ruGen = "Часовой Слободы"),
+        Town("Город на мостах", "Town of Bridges", 120, listOf(2, 3, 6), listOf(5, 9), ruGen = "Города на мостах"),
+        Town("Туманная Пристань", "Misty Landing", 230, listOf(3, 7, 2), listOf(8, 7), ruGen = "Туманной Пристани"),
+        Town("Подгорье", "Underhill", 380, listOf(0, 4, 6), listOf(6, 11), ruGen = "Подгорья"),
+        Town("Звонница", "Belltown", 570, listOf(1, 5, 7), emptyList(), ruGen = "Звонницы"),
+        Town("Стеклянный Посад", "Glass Borough", 800, listOf(3, 6, 0), emptyList(), ruGen = "Стеклянного Посада"),
+        Town("Совиный Перевал", "Owl Pass", 1080, listOf(7, 2, 5), emptyList(), ruGen = "Совиного Перевала"),
+        Town("Медовая Заводь", "Honey Reach", 1410, listOf(4, 6, 1), emptyList(), ruGen = "Медовой Заводи"),
+        Town("Ветряки", "Windmills", 1790, listOf(5, 2, 0), emptyList(), ruGen = "Ветряков"),
+        Town("Лунная Гавань", "Moon Harbour", 2220, listOf(3, 7, 1), emptyList(), ruGen = "Лунной Гавани"),
+        Town("Ярмарочная Столица", "Fair Capital", 2700, listOf(0, 1, 2, 3, 4, 5, 6, 7), emptyList(), ruGen = "Ярмарочной Столицы"),
     )
 
     /** Towns go on in circles after the capital: the same road again, with more stars needed. */
     fun town(i: Int): Town {
         val t = towns[i % towns.size]
         val lap = i / towns.size
-        return if (lap == 0) t else t.copy(ru = "${t.ru} (${lap + 1}-й круг)", en = "${t.en} (lap ${lap + 1})", stars = t.stars + lap * 3000, shelf = emptyList())
+        return if (lap == 0) t else t.copy(ru = "${t.ru} (${lap + 1}-й круг)", ruGen = "${t.ruGen} (${lap + 1}-й круг)", en = "${t.en} (lap ${lap + 1})", stars = t.stars + lap * 3000, shelf = emptyList())
     }
 }
 

@@ -6,6 +6,16 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.1] - 2026-12-09
+
+- Long town names on the fair's road («Fair Capital», «Misty Landing») now wrap onto a second line instead of being cut off.
+- Russian: the road says «До Звонницы ещё 139 ★» with the town name declined.
+
+<!-- tg
+«Ночная ярмарка» 1.0.1: на карте дороги длинные названия городов больше не обрезаются.
+Под картой теперь написано по-человечески: «До Звонницы ещё 139 ★».
+-->
+
 ## [1.0.0] - 2026-12-09
 
 - First release: a travelling night fair with seven puzzle tents – caramel stall (match-three), shooting gallery, balloon stand, wagons (packing), hall of mirrors (beams), garlands (wires) and flags (threads).

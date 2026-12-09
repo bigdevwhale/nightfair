@@ -336,9 +336,10 @@ fun RoadScreen(p: Profile, go: (Screen) -> Unit) {
                 colorFilter = if (reached || i == p.town + 1) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.25f) }))
             // the name on a slip of paper beside the town
             val right = fx < 0.5f
-            Box(Modifier.offset(if (right) W * fx + s * 0.42f else W * fx - s * 0.42f - 118.dp, H * fy - 13.dp).width(118.dp), contentAlignment = if (right) Alignment.CenterStart else Alignment.CenterEnd) {
+            Box(Modifier.offset(if (right) W * fx + s * 0.42f else W * fx - s * 0.42f - 128.dp, H * fy - 13.dp).width(128.dp), contentAlignment = if (right) Alignment.CenterStart else Alignment.CenterEnd) {
                 Column(Modifier.painted(Art.SLIP, if (reached) 1f else 0.85f).padding(horizontal = 9.dp).padding(top = 6.dp, bottom = 2.dp).tap { about = i }) {
-                    Text(town.title, style = small.copy(fontSize = 11.sp, color = C.ink, fontFamily = Display, lineHeight = 12.sp), maxLines = 1)
+                    // long names («Ярмарочная Столица») take a second line rather than being cut off
+                    Text(town.title, style = small.copy(fontSize = 11.sp, color = C.ink, fontFamily = Display, lineHeight = 12.sp), maxLines = 2)
                     if (!reached) Text("★ ${town.stars}", style = small.copy(fontSize = 9.sp, color = C.brick, lineHeight = 10.sp))
                 }
             }
@@ -355,7 +356,7 @@ fun RoadScreen(p: Profile, go: (Screen) -> Unit) {
             Spacer(Modifier.weight(1f))
             val left = (p.nextTown.stars - p.totalStars).coerceAtLeast(0)
             Column(Modifier.fillMaxWidth().painted(Art.SLIP).padding(horizontal = 18.dp).padding(top = 12.dp, bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (left > 0) L("До «${p.nextTown.title}» ещё $left ★. Звёзды дают все шатры.", "$left more ★ to ${p.nextTown.title}. Every tent gives stars.") else L("Звёзд хватает. Осталось уложить фургоны!", "Enough stars. Now pack the wagons!"),
+                Text(if (left > 0) L("До ${p.nextTown.ruGen} ещё $left ★. Звёзды дают все шатры.", "$left more ★ to ${p.nextTown.en}. Every tent gives stars.") else L("Звёзд хватает. Осталось уложить фургоны!", "Enough stars. Now pack the wagons!"),
                     style = small.copy(color = C.ink, textAlign = TextAlign.Center))
             }
             TicketButton(L("Собраться в дорогу", "Pack up and go"), Modifier.align(Alignment.CenterHorizontally).padding(vertical = 10.dp), enabled = p.canTravel) {
