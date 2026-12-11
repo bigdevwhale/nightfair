@@ -63,8 +63,8 @@ import app.nightfair.data.Tent
 import app.nightfair.data.today
 import java.time.LocalTime
 
-/** What each tent is, in a word and in a few lines. */
-private val ABOUT = mapOf(
+/** What each tent is, in a word and in a few lines. A getter, so a language switch (the process lives on) reads the new one (#1). */
+private val ABOUT: Map<Tent, Pair<String, String>> get() = mapOf(
     Tent.CARAMEL to (L("Три в ряд", "Match three") to L(
         "Меняйте местами соседние сладости и собирайте ряды по три. В окошке над лотком видно, что упадёт следующим, так что можно думать на ход вперёд.",
         "Swap neighbouring sweets to make rows of three. The window above the tray shows what falls next, so you can plan a move ahead.")),

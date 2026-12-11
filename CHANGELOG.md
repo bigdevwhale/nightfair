@@ -6,6 +6,18 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.2] - 2026-12-11
+
+- **Pets can be fed with every spark lit (#2):** the treat then goes into friendship, and the card says so («feed +friendship»). Before, the button stayed grey and a pet couldn't grow closer.
+- **Switching the language (#1)** no longer leaves the tents' descriptions in the old one until the app restarts.
+- Russian: «Сбейте фонарики со звёздочкой» in the shooting gallery's new-rule card (#3).
+
+<!-- tg
+«Ночная ярмарка» 1.0.2: питомца можно покормить, даже когда все огоньки горят – угощение идёт в дружбу.
+После смены языка описания шатров сразу переводятся, а не остаются на прежнем.
+В Тире исправлена опечатка: «Сбейте фонарики».
+-->
+
 ## [1.0.1] - 2026-12-09
 
 - Long town names on the fair's road («Fair Capital», «Misty Landing») now wrap onto a second line instead of being cut off.

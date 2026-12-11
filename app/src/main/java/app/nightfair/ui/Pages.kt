@@ -287,11 +287,13 @@ private fun PetVeil(id: Int, p: Profile, onShelf: Boolean, save: ((Profile) -> P
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
                 Step({ Box(Modifier.graphicsLayer { scaleX = 2f; scaleY = 2f }) { Sparks(1, 1) } }, (home ?: pt.fav).let { L("за огонёк ${it.helpRu}", "for a spark it ${it.helpEn}") })
                 Step({ Text("♥", style = title.copy(fontSize = 30.sp, color = C.brick)) }, L("погладить\n+1 огонёк", "pat\n+1 spark"))
-                Step({ Image(painterResource(app.nightfair.R.drawable.sweet_4), null, Modifier.size(34.dp)) }, L("покормить\n+1 огонёк", "feed\n+1 spark"))
+                Step({ Image(painterResource(app.nightfair.R.drawable.sweet_4), null, Modifier.size(34.dp)) },
+                    if (st.charges < st.max) L("покормить\n+1 огонёк", "feed\n+1 spark") else L("покормить\n+дружба", "feed\n+friendship"))
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TicketButton(L("Покормить · ${Book.FEED_COST}", "Feed · ${Book.FEED_COST}"), Modifier.weight(1f), color = C.teal, compact = true, enabled = p.sweets >= Book.FEED_COST && st.charges < st.max) { save { Book.feed(it, id) ?: it } }
+                // with every spark lit a treat still counts for friendship, so a full pet can be fed too (#2)
+                TicketButton(L("Покормить · ${Book.FEED_COST}", "Feed · ${Book.FEED_COST}"), Modifier.weight(1f), color = C.teal, compact = true, enabled = p.sweets >= Book.FEED_COST) { save { Book.feed(it, id) ?: it } }
                 TicketButton(if (st.petted == today()) L("Поглажен", "Patted") else L("Погладить", "Pat"), Modifier.weight(1f), color = C.plum, compact = true, enabled = st.petted != today()) {
                     pats += clockNow.value; save { Book.pat(it, id) ?: it }
                 }

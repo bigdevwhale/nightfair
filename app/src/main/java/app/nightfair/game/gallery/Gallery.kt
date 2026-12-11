@@ -19,7 +19,7 @@ import kotlin.math.sqrt
  */
 object GalleryRules {
     val schedule = Schedule(listOf(
-        Mechanic("stars", 1, "Призы", "Prizes", "Собейте фонарики со звёздочкой. Три одного цвета гаснут, а всё, что больше не висит, падает.", "Bring down the lanterns with a star. Three of a colour burn out; whatever no longer hangs falls."),
+        Mechanic("stars", 1, "Призы", "Prizes", "Сбейте фонарики со звёздочкой. Три одного цвета гаснут, а всё, что больше не висит, падает.", "Bring down the lanterns with a star. Three of a colour burn out; whatever no longer hangs falls."),
         Mechanic("bounce", 4, "Рикошет", "Bank shots", "Стреляйте в стенку: фонарик отскочит. Линия прицела показывает отскок.", "Shoot at a wall and the lantern bounces. The aim line shows the bounce."),
         Mechanic("swap", 8, "Запасной", "The spare", "Нажмите на запасной фонарик, чтобы поменять его с текущим.", "Tap the spare lantern to swap it with the loaded one."),
         Mechanic("stone", 16, "Камни", "Stones", "Камень не гаснет. Его можно только уронить, срезав то, на чём он висит.", "A stone never burns. It only falls when what holds it is gone."),
