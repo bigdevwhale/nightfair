@@ -37,6 +37,7 @@ SHEETS = {
     "cards": (4, 2, "card", 260),
     "fortune_ui": (2, 2, "fort", 300),
     "spools": (4, 2, "spool", 200),
+    "pin": (1, 1, "pin", 640),
 }
 # tiles that must keep their whole square cell (floor, curtain) instead of being trimmed
 SQUARE = {f"tile_{k}" for k in range(8)} | {"mirror_0", "mirror_1", "hallb_0", "hallb_1", "hallb_3", "hallc_0", "hallc_1", "hallc_3"}

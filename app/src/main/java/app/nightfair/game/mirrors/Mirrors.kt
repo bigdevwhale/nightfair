@@ -47,13 +47,16 @@ data class MirrorLevel(
 ) {
     companion object {
         fun of(number: Int): MirrorLevel {
+            // past the last chosen hall the late ones come round again, hundreds of levels later
+            val from = if (number <= Halls.COUNT) number else Halls.COUNT - 399 + (number - Halls.COUNT - 1) % 400
+            val hall = candidate(from, Halls.salt(from)) ?: error("no hall for $number")
+            return hall.copy(number = number, par = Halls.par(from), intro = MirrorRules.schedule.introAt(number))
+        }
+
+        /** The hall that one seed gives for a level, or null when the seed does not work out. */
+        fun candidate(number: Int, salt: Int): MirrorLevel? {
             val s = MirrorRules.schedule
-            val d = Curve.of(number, s)
-            for (salt in 0 until 400) {
-                val r = Curve.rng("mirrors", number, salt)
-                build(number, d, s, r)?.let { return it }
-            }
-            error("no hall for $number")
+            return build(number, Curve.of(number, s), s, Curve.rng("mirrors", number, salt))
         }
 
         private fun build(number: Int, d: Double, s: Schedule, r: Random): MirrorLevel? {

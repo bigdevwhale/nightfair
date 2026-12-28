@@ -4,7 +4,7 @@
 Every tent builds its levels from `(tent, number)`. The same number always gives the same level, and there is no last level.
 Tests build levels 1–400 of every tent and check that:
 - every wagon can be packed;
-- every hall of mirrors can be solved, because halls are built backwards from the solved state by pulling things out of place;
+- every hall of mirrors can be solved, because halls are built backwards from the solved state by pulling things out of place, and the halls of levels 1–1000 are chosen with a solver so that the fewest pushes grow from 3 to about 11 (`game/mirrors/Halls.kt`, written by the MakeHalls test with `-Phalls`);
 - bots win match-three, gallery and balloon levels often enough.
 
 ## Difficulty (`game/Curve.kt`)

@@ -50,6 +50,28 @@ class LevelsTest {
         }
     }
 
+    /** Every hall in the table can be solved, is not solved by accident, and its three stars can be reached. */
+    @Test fun hallsAreWorthSolving() {
+        (1..1000).toList().parallelStream().forEach { n ->
+            val l = MirrorLevel.of(n)
+            val way = HallSolver(l).solve(20_000)
+            assertTrue("hall $n has a way", way != null)
+            assertTrue("hall $n: ${way!!.pushes} pushes, wants ${HallRules.least(n)}", HallRules.miss(l, way) == 0)
+            assertTrue("hall $n par", l.par == HallRules.par(way))
+            // the same way walked in the game itself
+            val g = MirrorGame(l)
+            fun go(to: Int) = assertTrue("hall $n step", g.step(to % l.w - g.player % l.w, to / l.w - g.player / l.w))
+            for ((k, m) in way.moves.withIndex()) {
+                assertFalse("hall $n lit too early", g.won())
+                g.pathTo(way.stands[k])!!.forEach { go(it) }
+                if (m.first == m.second) assertTrue("hall $n turn", g.turn(m.first)) else go(m.first)
+            }
+            assertTrue("hall $n won in play", g.won() && g.moves == way.steps && g.stars() == 3)
+        }
+        // after the last one the late halls come round again under their own numbers
+        for (n in listOf(1001, 1400, 1401, 5000)) assertTrue("hall $n", MirrorLevel.of(n).let { it.number == n && !MirrorGame(it).won() })
+    }
+
     @Test fun matchBotWins() {
         val wins = mutableListOf<Boolean>()
         for (n in range step 3) {

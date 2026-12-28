@@ -330,6 +330,10 @@ Each card is aged cream paper with a thin faded gold border and rounded corners,
 Each spool is the same light wooden spool; only the colour of the yarn differs, and the colours must be clearly different from each other:
 1 brick red; 2 ochre yellow; 3 dusty teal; 4 sage green; 5 muted plum; 6 cream white; 7 deep night blue; 8 rust orange.""",
     "linen": """Image: ONE square seamless texture filling the whole picture edge to edge: plain undyed linen canvas cloth stretched on a loom, a fine visible weave, soft natural light, evenly lit, no vignette, no objects, no shadows, no text. Muted warm cream and pale grey-beige.""",
+    "pin": """Image: ONE long confectioner's rolling pin for a cozy candy-making puzzle game, lying perfectly horizontal, seen straight from above, centred, whole, about 5 times longer than it is thick, filling the width of the picture with a clear margin.
+{style}
+The background is one flat solid pure magenta (#FF00FF). No shadow on the background, nothing else in the picture, no text.
+A thick straight cylinder of warm honey-coloured beech wood with fine straight grain running along it, two slim turned handles of darker walnut at the ends, a narrow brass collar where each handle meets the cylinder. A thin glaze of amber caramel and a dusting of sugar on the middle of the cylinder. """ + NOFACE + """""",
 }
 JOBS.update(TRIO)
 

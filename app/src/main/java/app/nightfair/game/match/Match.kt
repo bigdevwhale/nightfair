@@ -15,7 +15,7 @@ import kotlin.math.abs
 object MatchRules {
     val schedule = Schedule(listOf(
         Mechanic("collect", 1, "Заказ", "Orders", "Соберите сладости из заказа. В окошке над полем видно, что упадёт в каждый столбец.", "Collect the sweets of the order. The window above the board shows what falls into each column next."),
-        Mechanic("line", 4, "Полосатые", "Striped sweets", "Четыре в ряд дают полосатую конфету: она сметает весь ряд или столбец.", "Four in a row make a striped sweet: it sweeps its whole row or column."),
+        Mechanic("line", 4, "Скалка", "Rolling pin", "Четыре в ряд дают конфету со скалкой: скалка прокатится по всему ряду или столбцу.", "Four in a row make a striped sweet: it sweeps its whole row or column."),
         Mechanic("bomb", 9, "Хлопушка", "Cracker", "Уголок или «Т» из пяти дают хлопушку: она взрывает всё вокруг себя.", "An L or T of five makes a cracker: it blasts everything around it."),
         Mechanic("glaze", 14, "Глазурь", "Glaze", "Под некоторыми клетками застыла глазурь. Соберите ряд на этой клетке, и глазурь сойдёт.", "Some cells sit on glaze. Match on a cell to melt its glaze."),
         Mechanic("rainbow", 22, "Радужный леденец", "Rainbow drop", "Пять в линию дают радужный леденец. Поменяйте его с любой сладостью, и он заберёт все такие с поля.", "Five in a line make a rainbow drop. Swap it with any sweet to take every one of that kind."),
@@ -352,7 +352,7 @@ class MatchGame(val level: MatchLevel) {
                 for (i in 0 until size) {
                     val pc = pieces[i] ?: continue
                     if (pc.kind != Kind.BAG && pc.kind != Kind.RAINBOW && pc.color == color) {
-                        // a striped sweet swapped with the rainbow turns every sweet of its colour striped
+                        // a sweet with a pin swapped with the rainbow gives a pin to every sweet of its colour
                         if (other2.kind == Kind.LINE_H || other2.kind == Kind.LINE_V) pieces[i] = pc.copy(kind = if (i % 2 == 0) Kind.LINE_H else Kind.LINE_V)
                         else if (other2.kind == Kind.BOMB) pieces[i] = pc.copy(kind = Kind.BOMB)
                         clear += i
@@ -368,7 +368,12 @@ class MatchGame(val level: MatchLevel) {
                     Kind.BOMB in kinds -> { for (d in -1..1) { line(true, y + d, clear); line(false, x + d, clear) } }
                     else -> { line(true, y, clear); line(false, x, clear) }
                 }
-                blasts += at to Kind.BOMB
+                if (kinds == setOf(Kind.BOMB)) blasts += at to Kind.BOMB
+                else {
+                    val wide = if (Kind.BOMB in kinds) 1 else 0
+                    if (wide > 0) blasts += at to Kind.BOMB
+                    for (d in -wide..wide) { if (y + d in 0 until h) blasts += (y + d) * w + x to Kind.LINE_H; if (x + d in 0 until w) blasts += y * w + x + d to Kind.LINE_V }
+                }
                 clear += at; clear += other
                 pieces[at] = pieces[at]?.copy(kind = Kind.PLAIN); pieces[other] = pieces[other]?.copy(kind = Kind.PLAIN)
             }

@@ -46,6 +46,7 @@ import app.nightfair.game.match.Piece
 import app.nightfair.ui.C
 import app.nightfair.ui.woodFrame
 import app.nightfair.ui.picture
+import app.nightfair.ui.rollingPin
 import app.nightfair.ui.innerShade
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -66,6 +67,9 @@ fun MatchScreen(level: MatchLevel, sweets: List<Int>, backdrop: Int, title: Stri
     val fx = app.nightfair.ui.rememberFx()
     val buzz = app.nightfair.ui.rememberBuzz()
     val painters = sweets.map { painterResource(it) }
+    val pin = painterResource(R.drawable.pin_0)
+    // sweets a rolling pin has already gone over in the step being shown
+    val crushed = remember(level) { mutableStateListOf<Int>() }
     var cellPx by remember { mutableStateOf(1f) }
     var topPx by remember { mutableStateOf(0f) }
     // a swap that makes no line: both sweets go halfway and come back
@@ -90,22 +94,39 @@ fun MatchScreen(level: MatchLevel, sweets: List<Int>, backdrop: Int, title: Stri
             for (f in game.frames) {
                 if (f.popped.isNotEmpty()) {
                     cascade++
-                    for ((i, p) in f.popped) {
+                    fun crush(i: Int, p: Piece) {
                         val c = centre(i)
                         if (p.kind == Kind.PLAIN || p.kind == Kind.BAG) painters.getOrNull(p.color.coerceIn(0, 5))?.let { if (p.kind == Kind.PLAIN) fx.ghost(c, it, cellPx * 0.84f, 0.26f) }
                         fx.burst(c, TINTS[p.color.coerceIn(0, 5)], cellPx * 0.5f, 7, paper = true)
                     }
+                    // one pin for a row or a column, however many sweets sent it
+                    val rows = f.blasts.filter { it.second == Kind.LINE_H }.map { it.first / level.w }.toSet()
+                    val cols = f.blasts.filter { it.second == Kind.LINE_V }.map { it.first % level.w }.toSet()
                     for ((i, k) in f.blasts) {
                         val c = centre(i)
                         when (k) {
-                            Kind.LINE_H -> fx.streak(Offset(0f, c.y), Offset(cellPx * level.w, c.y), C.glow, cellPx * 0.5f)
-                            Kind.LINE_V -> fx.streak(Offset(c.x, topPx), Offset(c.x, topPx + cellPx * level.h), C.glow, cellPx * 0.5f)
                             Kind.BOMB -> { fx.ring(c, C.glow, cellPx * 2.2f, 0.5f); fx.ring(c, C.brick, cellPx * 1.4f, 0.4f) }
                             Kind.RAINBOW -> { fx.ring(c, C.cream, cellPx * 3.5f, 0.7f); fx.stars(c, cellPx * 0.6f, 12) }
                             else -> {}
                         }
                     }
                     if (f.blasts.isNotEmpty()) buzz.thud() else buzz.tick()
+                    if (rows.isEmpty() && cols.isEmpty()) for ((i, p) in f.popped) crush(i, p)
+                    else {
+                        // the pins set off from the left and from the top, and every sweet cracks when one reaches it
+                        for (y in rows) { val c = centre(y * level.w).y; fx.pin(pin, Offset(-cellPx * 0.5f, c), Offset(cellPx * (level.w + 0.5f), c), cellPx * 1.35f, (level.w + 1) * ROLL) }
+                        for (x in cols) { val c = centre(x).x; fx.pin(pin, Offset(c, topPx - cellPx * 0.5f), Offset(c, topPx + cellPx * (level.h + 0.5f)), cellPx * 1.35f, (level.h + 1) * ROLL) }
+                        val left = f.popped.map { (i, p) ->
+                            val x = i % level.w; val y = i / level.w
+                            Triple(minOf(if (y in rows) x + 0.8f else 99f, if (x in cols) y + 0.8f else 99f).let { if (it > 98f) 0f else it }, i, p)
+                        }.sortedBy { it.first }.toMutableList()
+                        val t0 = System.nanoTime()
+                        while (left.isNotEmpty()) {
+                            val at = (System.nanoTime() - t0) / 1e9f / ROLL
+                            while (left.isNotEmpty() && left[0].first <= at) { val (_, i, p) = left.removeAt(0); crushed += p.id; crush(i, p) }
+                            if (left.isNotEmpty()) delay(12)
+                        }
+                    }
                     if (cascade >= 2) {
                         val words = listOf(L("Сладко!", "Sweet!"), L("Ещё!", "More!"), L("Чудеса!", "Wonders!"), L("Праздник!", "Festival!"))
                         val mid = f.popped.map { centre(it.first) }.let { ps -> Offset(ps.sumOf { it.x.toDouble() }.toFloat() / ps.size, ps.sumOf { it.y.toDouble() }.toFloat() / ps.size) }
@@ -113,6 +134,7 @@ fun MatchScreen(level: MatchLevel, sweets: List<Int>, backdrop: Int, title: Stri
                     }
                 }
                 shown = f
+                crushed.clear()
                 delay(if (f.popped.isNotEmpty()) 210 else 170)
             }
             shown = game.current(); tick++
@@ -261,7 +283,7 @@ fun MatchScreen(level: MatchLevel, sweets: List<Int>, backdrop: Int, title: Stri
                     val pushY = when (i) { wa -> (wb / level.w - wa / level.w) * 0.42f * wob.value; wb -> (wa / level.w - wb / level.w) * 0.42f * wob.value; else -> 0f }
                     val hinted = hintPair?.let { (a, b) -> i == a || i == b } == true
                     val picked = i == selected
-                    if (ay.value > -0.6f) Box(Modifier.offset(cell * (ax.value + pushX), top + cell * (ay.value + pushY)).size(cell).graphicsLayer {
+                    if (ay.value > -0.6f && id !in crushed) Box(Modifier.offset(cell * (ax.value + pushX), top + cell * (ay.value + pushY)).size(cell).graphicsLayer {
                         val t = clock.value
                         val sq = squash.value
                         scaleX = 1f + sq * 0.14f; scaleY = 1f - sq * 0.16f
@@ -287,6 +309,8 @@ fun MatchScreen(level: MatchLevel, sweets: List<Int>, backdrop: Int, title: Stri
     }
 }
 
+/** Seconds a rolling pin takes to cross one cell. */
+private const val ROLL = 0.055f
 private val GLAZE = Color(0xFFC98A3E)
 /** A colour for the sparks of each sweet. */
 val TINTS = listOf(Color(0xFFC0503E), Color(0xFFD9A84E), Color(0xFF8FB07A), Color(0xFF7D9CC0), Color(0xFFA07AA8), Color(0xFFF1E6CC))
@@ -318,11 +342,24 @@ fun SweetPiece(p: Piece, cell: Dp, sweets: List<Int> = SWEETS) {
         }
         else -> Box(Modifier.size(cell)) {
             Image(painterResource(sweets[p.color.coerceIn(0, 5)]), null, Modifier.offset(cell * 0.08f, cell * 0.08f).size(cell * 0.84f))
+            val pin = painterResource(R.drawable.pin_0)
             if (p.kind != Kind.PLAIN) Canvas(Modifier.size(cell)) {
                 val s = size.width
                 when (p.kind) {
-                    Kind.LINE_H -> for (k in -1..1) drawLine(Color(0xDDF4EAD6), Offset(s * 0.12f, s * (0.5f + k * 0.16f)), Offset(s * 0.88f, s * (0.5f + k * 0.16f)), s * 0.05f)
-                    Kind.LINE_V -> for (k in -1..1) drawLine(Color(0xDDF4EAD6), Offset(s * (0.5f + k * 0.16f), s * 0.12f), Offset(s * (0.5f + k * 0.16f), s * 0.88f), s * 0.05f)
+                    Kind.LINE_H, Kind.LINE_V -> {
+                        val row = p.kind == Kind.LINE_H
+                        // the pin lies across its way, and two marks show which way it rolls
+                        for (k in intArrayOf(-1, 1)) {
+                            val tip = 0.44f * k; val back = 0.33f * k
+                            val v = Path().apply {
+                                fun at(a: Float, b: Float) = if (row) Offset(s * (0.5f + a), s * (0.5f + b)) else Offset(s * (0.5f + b), s * (0.5f + a))
+                                at(back, -0.12f).let { moveTo(it.x, it.y) }; at(tip, 0f).let { lineTo(it.x, it.y) }; at(back, 0.12f).let { lineTo(it.x, it.y) }
+                            }
+                            drawPath(v, Color(0xCC3A2418), style = Stroke(s * 0.1f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                            drawPath(v, Color(0xFFF4EAD6), style = Stroke(s * 0.05f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                        }
+                        rollingPin(pin, center, s * 0.76f, upright = row)
+                    }
                     Kind.BOMB -> { drawCircle(Color(0xEEFFD98E), s * 0.44f, center, style = Stroke(s * 0.07f)); drawCircle(Color(0x99A3412F), s * 0.36f, center, style = Stroke(s * 0.03f)) }
                     else -> {}
                 }

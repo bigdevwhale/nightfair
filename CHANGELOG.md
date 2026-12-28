@@ -6,6 +6,18 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.1.0] - 2026-12-28
+
+### Changed
+- **Halls of mirrors worth solving (#5).** The halls of the first 1000 levels are now chosen with a solver: from level 5 on none falls to a push or two, the number of pushes grows with the level, crates really stand in the way, and the light has to turn at least twice. Three stars are counted from a short solution with a little room to wander. Halls have changed under the same numbers; finished levels and stars stay.
+- **A rolling pin in the candy tent (#6)** instead of a flash of light: it rolls along the row or down the column, and the sweets crack under it one by one. Swap two such sweets, or one with a bomb, and several pins roll both ways.
+
+<!-- tg
+В «Кривых зеркалах» новые залы: теперь над ними придётся подумать, за пару толчков они больше не решаются
+Пройденные уровни и звёзды остались на месте
+В «Карамельной лавке» вместо луча по ряду катится скалка, и конфеты лопаются под ней одна за другой
+-->
+
 ## [1.0.2] - 2026-12-11
 
 - **Pets can be fed with every spark lit (#2):** the treat then goes into friendship, and the card says so («feed +friendship»). Before, the button stayed grey and a pet couldn't grow closer.

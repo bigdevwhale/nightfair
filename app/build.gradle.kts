@@ -116,6 +116,7 @@ dependencies {
 // `-Prender` draws screens to app/build/art. It is not a test.
 tasks.withType<Test>().configureEach {
     if (!project.hasProperty("render")) exclude("**/Render*")
+    if (!project.hasProperty("halls")) exclude("**/MakeHalls*")
     maxHeapSize = "2g"
     systemProperty("render.out", layout.buildDirectory.dir("art").get().asFile.absolutePath)
     (project.findProperty("lang") as String?)?.let { systemProperty("render.lang", it) }

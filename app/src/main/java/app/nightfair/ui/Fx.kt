@@ -101,7 +101,7 @@ fun Modifier.shake(s: Shake): Modifier = composed {
 }
 
 /** What a particle looks like. */
-enum class Bit { DOT, PAPER, STAR, RING, STREAK, GHOST, MOTE }
+enum class Bit { DOT, PAPER, STAR, RING, STREAK, GHOST, MOTE, PIN }
 
 class Particle(
     var x: Float, var y: Float, var vx: Float, var vy: Float,
@@ -145,7 +145,7 @@ class Fx {
         add(Particle(at.x, at.y, 0f, 0f, System.nanoTime(), life, color, radius, Bit.RING)); go()
     }
 
-    /** A flash of light along a line (a striped sweet firing, a beam reaching a crystal). */
+    /** A flash of light along a line (a gust among the balloons, a beam reaching a crystal). */
     fun streak(from: Offset, to: Offset, color: Color, width: Float, life: Float = 0.4f) {
         add(Particle(from.x, from.y, 0f, 0f, System.nanoTime(), life, color, width, Bit.STREAK, to = to)); go()
     }
@@ -153,6 +153,11 @@ class Fx {
     /** The picture of something that has just gone: it swells a little and fades, or drifts off with [vy]. */
     fun ghost(at: Offset, painter: Painter, size: Float, life: Float = 0.3f, vx: Float = 0f, vy: Float = 0f, spin: Float = 0f, gravity: Float = 0f) {
         add(Particle(at.x, at.y, vx, vy, System.nanoTime(), life, Color.White, size, Bit.GHOST, gravity = gravity, spin = spin, painter = painter)); go()
+    }
+
+    /** A rolling pin that rolls evenly from one point to another, [size] long, leaving a dusting of sugar behind. */
+    fun pin(painter: Painter, from: Offset, to: Offset, size: Float, life: Float) {
+        add(Particle(from.x, from.y, 0f, 0f, System.nanoTime(), life, C.cream, size, Bit.PIN, painter = painter, to = to)); go()
     }
 
     /** Twinkling stars around a point. */
@@ -187,6 +192,14 @@ class Fx {
     /** A word that rises and fades: «Сладко!» */
     fun say(at: Offset, text: String, color: Color = C.glow, big: Boolean = false) {
         floaters += Floater(floaterId++, at.x, at.y, text, color, big)
+    }
+}
+
+/** A rolling pin [length] long around a point; [upright] when it rolls sideways. Drawn a little stouter than the picture. */
+fun androidx.compose.ui.graphics.drawscope.DrawScope.rollingPin(painter: Painter, at: Offset, length: Float, upright: Boolean, alpha: Float = 1f) {
+    val thick = length * 0.25f
+    rotate(if (upright) 90f else 0f, at) {
+        translate(at.x - length / 2, at.y - thick / 2) { with(painter) { draw(Size(length, thick), alpha = alpha) } }
     }
 }
 
@@ -245,6 +258,7 @@ fun FxLayer(fx: Fx, modifier: Modifier = Modifier.fillMaxSize()) {
                         drawLine(p.color.copy(alpha = a * 0.45f), Offset(p.x, p.y), p.to, p.size * (1.6f - f), StrokeCap.Round, blendMode = BlendMode.Screen)
                         drawLine(Color.White.copy(alpha = a), Offset(p.x, p.y), p.to, p.size * 0.35f * (1f - f), StrokeCap.Round)
                     }
+                    Bit.PIN -> {} // over everything else, below
                     Bit.GHOST -> p.painter?.let { pt ->
                         val s = p.size * (1f + 0.35f * f)
                         rotate(age * p.spin * 57f, Offset(p.x, p.y)) {
@@ -252,6 +266,15 @@ fun FxLayer(fx: Fx, modifier: Modifier = Modifier.fillMaxSize()) {
                         }
                     }
                 }
+            }
+            for (p in fx.parts) if (p.bit == Bit.PIN) p.painter?.let { pt ->
+                val f = ((now - p.born) / 1e9f / p.life).coerceIn(0f, 1f)
+                val from = Offset(p.x, p.y); val way = p.to - from; val c = from + way * f
+                // the pin sets off from outside the tray; the sugar starts at its edge
+                val edge = from + way * (p.size * 0.37f / way.getDistance())
+                if ((c - from).getDistance() > (edge - from).getDistance())
+                    drawLine(p.color.copy(alpha = 0.12f * minOf(1f, (1f - f) * 3f)), edge, c, p.size * 0.62f, StrokeCap.Butt)
+                rollingPin(pt, c, p.size, upright = way.x != 0f, alpha = minOf(1f, f * 9f, (1f - f) * 7f))
             }
         }
         for (fl in fx.floaters) key(fl.id) { FloatingWord(fl) { fx.floaters.remove(fl) } }

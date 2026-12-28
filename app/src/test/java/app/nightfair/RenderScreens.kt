@@ -92,6 +92,13 @@ class RenderScreens {
     @Test fun road() = shot("4-road") { RoadScreen(p, {}) }
     @Test fun match() = shot("5-match") { val n = 70; MatchScreen(MatchLevel.of(n), Look.sweets(0, n), Look.backdrop(Tent.CARAMEL, 0, n), "Карамельная лавка", "Номер $n", helper, { false }, {}, end) }
     @Test fun match2() = shot("5b-match") { val n = 130; MatchScreen(MatchLevel.of(n), Look.sweets(1, n), Look.backdrop(Tent.CARAMEL, 1, n), "Карамельная лавка", "Номер $n", helper, { false }, {}, end) }
+    @Test fun pins() = shot("5c-pins") {
+        androidx.compose.foundation.layout.Column {
+            for (set in 0..2) androidx.compose.foundation.layout.Row {
+                for (c in 0..5) app.nightfair.ui.play.SweetPiece(app.nightfair.game.match.Piece(c, c, if (c % 2 == 0) app.nightfair.game.match.Kind.LINE_H else app.nightfair.game.match.Kind.LINE_V), androidx.compose.ui.unit.Dp(if (set == 2) 64f else 46f), Look.sweets(set, 1))
+            }
+        }
+    }
     @Test fun gallery() = shot("6-gallery") { val n = 45; GalleryScreen(GalleryLevel.of(n), Look.lanterns(0, n), Look.backdrop(Tent.GALLERY, 0, n), "Тир", "Номер $n", helper, { false }, {}, end) }
     @Test fun gallery2() = shot("6b-gallery") { val n = 110; GalleryScreen(GalleryLevel.of(n), Look.lanterns(2, n), Look.backdrop(Tent.GALLERY, 2, n), "Тир", "Номер $n", helper, { false }, {}, end) }
     @Test fun balloons() = shot("7-balloons") { val n = 60; BalloonScreen(BalloonLevel.of(n), Look.backdrop(Tent.BALLOONS, 0, n), "Воздушные шары", "Номер $n", helper, { false }, {}, end) }
